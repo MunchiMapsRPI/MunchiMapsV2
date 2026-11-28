@@ -1,17 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
-import Fuse from 'fuse.js';
 import '../styles/BottomBar.css';
-
-function getBuildingMatches(buildings, query) {
-  if (!query.trim()) return [];
-
-  const fuse = new Fuse(buildings, {
-    threshold: 0.4,
-    ignoreLocation: true,
-  });
-
-  return fuse.search(query).map((result) => result.item);
-}
+import { getBuildingMatches } from '../scripts.jsx';
 
 function BottomBar({
   onRecenter,

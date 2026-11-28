@@ -1,19 +1,66 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import '../styles/MapControls.css';
 
 function MapControls({ onMapKeyClick, onHelpClick, onShowGit }) {
   const [showMapKey, setShowMapKey] = useState(false);
   const [showHelp, setShowHelp] = useState(false);
+  const [closingModal, setClosingModal] = useState(null);
+  const closeTimerRef = useRef(null);
+
+  const clearCloseTimer = () => {
+    if (closeTimerRef.current) window.clearTimeout(closeTimerRef.current);
+    closeTimerRef.current = null;
+  };
+
+  const closeModal = (modal) => {
+    if ((modal === 'mapKey' && !showMapKey) || (modal === 'help' && !showHelp)) return;
+    clearCloseTimer();
+    setClosingModal(modal);
+    closeTimerRef.current = window.setTimeout(() => {
+      if (modal === 'mapKey') setShowMapKey(false);
+      else setShowHelp(false);
+      setClosingModal(null);
+      closeTimerRef.current = null;
+    }, 300);
+  };
+
+  const openModal = (modal) => {
+    clearCloseTimer();
+    setClosingModal(null);
+    setShowMapKey(modal === 'mapKey');
+    setShowHelp(modal === 'help');
+  };
+
+  useEffect(() => () => clearCloseTimer(), []);
+
+  useEffect(() => {
+    if (!showMapKey && !showHelp) return undefined;
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        if (showMapKey) closeModal('mapKey');
+        if (showHelp) closeModal('help');
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [showMapKey, showHelp]);
+
+  const handleBackdropClick = (event, modal) => {
+    if (event.target !== event.currentTarget) return;
+    closeModal(modal);
+  };
 
   const handleMapKeyClick = () => {
-    setShowMapKey(!showMapKey);
-    setShowHelp(false);
+    if (showMapKey && closingModal !== 'mapKey') closeModal('mapKey');
+    else openModal('mapKey');
     if (onMapKeyClick) onMapKeyClick();
   };
 
   const handleHelpClick = () => {
-    setShowHelp(!showHelp);
-    setShowMapKey(false);
+    if (showHelp && closingModal !== 'help') closeModal('help');
+    else openModal('help');
     if (onHelpClick) onHelpClick();
   };
 
@@ -48,14 +95,14 @@ function MapControls({ onMapKeyClick, onHelpClick, onShowGit }) {
         onClick={handleGitClick}
         title="View GitHub Repository"
       >
-        <img src="/icons/Map Icons/Github.png" alt="GitHub" className="control-icon" />
+        <img src="/icons/MenuIcons/Github.png" alt="GitHub" className="control-icon" />
       </button>
 
       {showMapKey && (
-        <div className="modal map-key-modal">
-          <div className="modal-content">
-            <h2>Map Legend</h2>
-            <button className="close-button" onClick={handleMapKeyClick}>×</button>
+        <div className={`modal map-key-modal${closingModal === 'mapKey' ? ' is-closing' : ''}`} onClick={(event) => handleBackdropClick(event, 'mapKey')}>
+          <div className="modal-content" role="dialog" aria-modal="true" aria-labelledby="map-key-title">
+            <h2 id="map-key-title">Map Legend</h2>
+            <button className="close-button" onClick={() => closeModal('mapKey')}>×</button>
             <div className="legend-items">
               <div className="legend-item">
                 <img src="/icons/Map Icons/Drink.png" alt="Drink Vending Machines" className="legend-marker marker-vending" />
@@ -103,10 +150,10 @@ function MapControls({ onMapKeyClick, onHelpClick, onShowGit }) {
       )}
 
       {showHelp && (
-        <div className="modal help-modal">
-          <div className="modal-content">
-            <h2>How to Use MunchiMaps</h2>
-            <button className="close-button" onClick={handleHelpClick}>×</button>
+        <div className={`modal help-modal${closingModal === 'help' ? ' is-closing' : ''}`} onClick={(event) => handleBackdropClick(event, 'help')}>
+          <div className="modal-content" role="dialog" aria-modal="true" aria-labelledby="help-title">
+            <h2 id="help-title">How to Use MunchiMaps</h2>
+            <button className="close-button" onClick={() => closeModal('help')}>×</button>
             <div className="help-content">
               <h3>Getting Started</h3>
               <ul>

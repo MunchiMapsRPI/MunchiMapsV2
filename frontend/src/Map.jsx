@@ -1,8 +1,8 @@
 import { useState, useEffect, useRef, useMemo } from 'react'
-import './Map.css'
+import './styles/Map.css'
 import "leaflet/dist/leaflet.css";
 
-import { MapContainer, TileLayer } from "react-leaflet";
+import { MapContainer, TileLayer, useMap } from "react-leaflet";
 import BottomBar from './components/BottomBar'
 import MapControls from './components/MapControls'
 import { UserLocationMarker } from './components/UserLocation'
@@ -21,6 +21,72 @@ const KONAMI_CODE = [
 const RAINBOW_STORAGE_KEY = 'munchimaps-rainbow-mode';
 const getSavedRainbowMode = () =>
   typeof window !== 'undefined' && window.localStorage.getItem(RAINBOW_STORAGE_KEY) === 'true';
+
+function TilePixelSnapper() {
+  const map = useMap();
+
+  useEffect(() => {
+    const pane = map.getPane('mapPane');
+    if (!pane) return undefined;
+
+    let frame = 0;
+    let dprQuery;
+
+    const snap = () => {
+      frame = 0;
+      const devicePixelRatio = window.devicePixelRatio || 1;
+      const containers = [...pane.querySelectorAll('.leaflet-tile-container')];
+      const activeContainer = containers.find((container) =>
+        container.style.transform.endsWith('scale(1)')
+      ) ?? containers[containers.length - 1];
+      const tile = activeContainer?.querySelector('.leaflet-tile');
+
+      if (Number.isInteger(devicePixelRatio) || !tile) {
+        pane.style.translate = '';
+        return;
+      }
+
+      const [previousX = 0, previousY = 0] = pane.style.translate
+        .split(' ')
+        .map((value) => Number.parseFloat(value) || 0);
+      const { left, top } = tile.getBoundingClientRect();
+      const snapOffset = (value) =>
+        (Math.round(value * devicePixelRatio) - value * devicePixelRatio) / devicePixelRatio;
+
+      pane.style.translate = `${snapOffset(left - previousX)}px ${snapOffset(top - previousY)}px`;
+    };
+
+    const scheduleSnap = () => {
+      if (!frame) frame = requestAnimationFrame(snap);
+    };
+
+    const watchDevicePixelRatio = () => {
+      dprQuery?.removeEventListener('change', handleDevicePixelRatioChange);
+      dprQuery = window.matchMedia(`(resolution: ${window.devicePixelRatio || 1}dppx)`);
+      dprQuery.addEventListener('change', handleDevicePixelRatioChange);
+    };
+
+    const handleDevicePixelRatioChange = () => {
+      watchDevicePixelRatio();
+      scheduleSnap();
+    };
+
+    watchDevicePixelRatio();
+    map.on('move zoomend viewreset resize', scheduleSnap);
+    map.on('layeradd', scheduleSnap);
+    scheduleSnap();
+
+    return () => {
+      map.off('move zoomend viewreset resize', scheduleSnap);
+      map.off('layeradd', scheduleSnap);
+      dprQuery?.removeEventListener('change', handleDevicePixelRatioChange);
+      if (frame) cancelAnimationFrame(frame);
+      pane.style.translate = '';
+    };
+  }, [map]);
+
+  return null;
+}
 
 function useCookieRainExit(cookieRefs, active, onComplete) {
   const activeRef = useRef(active);
@@ -193,11 +259,17 @@ function Map() {
     }
   };
 
+  const closeMarkerPopups = () => {
+    Object.values(markerRefs.current).forEach((marker) => marker?.closePopup());
+  };
+
   const handleMapKeyClick = () => {
+    closeMarkerPopups();
     console.log('Map key clicked');
   };
 
   const handleHelpClick = () => {
+    closeMarkerPopups();
     console.log('Help clicked');
   };
 
@@ -233,13 +305,15 @@ function Map() {
         <img src="/icons/MunchiMaps%20Logos/MunchiMapsCroppedLogo.png" alt="MunchiMaps" />
       </div>
       <div id="map-container">
-        <MapContainer ref={mapRef} center={[42.729014, -73.676728]} zoom={17} minZoom={12} maxZoom={22} scrollWheelZoom={true} zoomControl={false} style={{ height: "100vh", width: "100%" }}>
+        <MapContainer ref={mapRef} center={[42.729014, -73.676728]} zoom={17} minZoom={12} maxZoom={22} scrollWheelZoom={true} zoomControl={false} fadeAnimation={false} style={{ height: "100vh", width: "100%" }}>
           <TileLayer
             attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
             url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
             maxNativeZoom={19}
             maxZoom={22}
+            updateWhenZooming={false}
           />
+          <TilePixelSnapper />
           <UserLocationMarker userLocation={userLocation} machines={nearbyCandidates} mapRef={mapRef} markerRefs={markerRefs} />
           {vendingMachines.map((machine, index) => (
             <VendingMachineMarker

@@ -67,6 +67,11 @@
   animation: fadeIn 0.3s ease;
 }
 
+.modal.is-closing {
+  animation: fadeOut 0.3s ease both;
+  pointer-events: none;
+}
+
 @keyframes fadeIn {
   from {
     opacity: 0;
@@ -91,6 +96,10 @@
   animation: slideUp 0.3s ease; 
 }
 
+.modal.is-closing .modal-content {
+  animation: slideDown 0.3s ease both;
+}
+
 .help-modal .modal-content{
   max-width: 70%; 
   max-height: 75%; 
@@ -108,6 +117,26 @@
   to {
     transform: translateY(0);
     opacity: 1;
+  }
+}
+
+@keyframes fadeOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes slideDown {
+  from {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  to {
+    transform: translateY(20px);
+    opacity: 0;
   }
 }
 

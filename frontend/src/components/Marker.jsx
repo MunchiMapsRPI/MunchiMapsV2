@@ -2,7 +2,8 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Marker, Popup, useMap } from "react-leaflet";
 import L from "leaflet";
-import "./Marker.css";
+import { isBuildingOpen } from "../scripts.jsx";
+import "../styles/Marker.css";
 
 const POPUP_ANCHOR = [0, -50];
 
@@ -30,15 +31,40 @@ const foodAndDrinkIcon = L.icon({
 
 
 // Function for populating with images and the slider
-function VendingMachineSlider({ machines, onImageLoad, mapUrl, directions, disabledDirections, name }) {
+function VendingMachineSlider({ machines, imageDimensions, imageReady, onImageLoad, mapUrl, directions, disabledDirections, name }) {
   const [index, setIndex] = useState(0);
   const [imageFailed, setImageFailed] = useState(false);
   const [showDirectionsModal, setShowDirectionsModal] = useState(false);
+  const [closingDirectionsModal, setClosingDirectionsModal] = useState(false);
+  const directionsCloseTimerRef = useRef(null);
+  const [directionsMapLoaded, setDirectionsMapLoaded] = useState(false);
+
+  const closeDirectionsModal = () => {
+    if (directionsCloseTimerRef.current) window.clearTimeout(directionsCloseTimerRef.current);
+    setClosingDirectionsModal(true);
+    directionsCloseTimerRef.current = window.setTimeout(() => {
+      setShowDirectionsModal(false);
+      setClosingDirectionsModal(false);
+      directionsCloseTimerRef.current = null;
+    }, 300);
+  };
+
+  const openDirectionsModal = () => {
+    if (directionsCloseTimerRef.current) window.clearTimeout(directionsCloseTimerRef.current);
+    directionsCloseTimerRef.current = null;
+    setClosingDirectionsModal(false);
+    setDirectionsMapLoaded(!mapUrl);
+    setShowDirectionsModal(true);
+  };
 
   // Runs everytime index changes
   useEffect(() => {
     setImageFailed(false);
   }, [index]);
+
+  useEffect(() => () => {
+    if (directionsCloseTimerRef.current) window.clearTimeout(directionsCloseTimerRef.current);
+  }, []);
 
   // If there is no array, empty, or doesnt exist
   if (!Array.isArray(machines) || machines.length === 0) {
@@ -64,29 +90,44 @@ function VendingMachineSlider({ machines, onImageLoad, mapUrl, directions, disab
   return (
     <div className="vending-machine-slider">
       {machine.image && !imageFailed ? ( // Shows the image
-        <img
-          className="machine-image"
-          src={machine.image}
-          alt={machine.category}
-          onLoad={onImageLoad}
-          onError={() => {
-            setImageFailed(true);
-            onImageLoad?.();
-          }}
-        />
+        index === 0 && !imageReady ? (
+          <div className="machine-image-loading" role="status">
+            <div className="loading-indicator">
+              <span className="loading-ring" aria-hidden="true" />
+              <img
+                className="marker-popup-loading-cookie"
+                src="/icons/Map%20Icons/CookieFull.png"
+                alt="Loading image"
+              />
+            </div>
+          </div>
+        ) : (
+          <img
+            className="machine-image"
+            src={machine.image}
+            alt={machine.category}
+            width={index === 0 ? imageDimensions?.width : undefined}
+            height={index === 0 ? imageDimensions?.height : undefined}
+            onLoad={onImageLoad}
+            onError={() => {
+              setImageFailed(true);
+              onImageLoad?.();
+            }}
+          />
+        )
       ) : (
         <p>Image not available</p> // If image failed
       )}
       <div className="machine-actions">
         <button
           className="machine-control-button"
-          onClick={() => setShowDirectionsModal(true)}
+          onClick={openDirectionsModal}
           aria-label="Get directions"
         >
           <strong>Internal Directions</strong>
         </button>
         <button
-          className="machine-control-button"
+          className="machine-control-button report-issue-button"
           onClick={() => {
             window.open("https://forms.gle/zfTDXKoTV737R7KR7", "_blank", "noopener,noreferrer");
           }}
@@ -95,7 +136,7 @@ function VendingMachineSlider({ machines, onImageLoad, mapUrl, directions, disab
           <img
             className="machine-report-icon"
             src="/icons/MenuIcons/alert-triangle-grey.svg"
-            alt="Report Issue"
+            alt=""
           />
           <strong>Report an Issue</strong>
         </button>
@@ -122,10 +163,10 @@ function VendingMachineSlider({ machines, onImageLoad, mapUrl, directions, disab
       {showDirectionsModal &&
         createPortal(
           <div
-            className="directions-modal-overlay"
+            className={`directions-modal-overlay${closingDirectionsModal ? " is-closing" : ""}`}
             onClick={(event) => {
               event.stopPropagation();
-              setShowDirectionsModal(false);
+              closeDirectionsModal();
             }}
           >
             <div
@@ -135,7 +176,7 @@ function VendingMachineSlider({ machines, onImageLoad, mapUrl, directions, disab
               <button
                 onClick={(event) => {
                   event.stopPropagation();
-                  setShowDirectionsModal(false);
+                  closeDirectionsModal();
                 }}
                 aria-label="Close directions"
                 className="directions-modal-close"
@@ -146,11 +187,34 @@ function VendingMachineSlider({ machines, onImageLoad, mapUrl, directions, disab
               <h2 className="directions-modal-title">{name || "Directions"}</h2>
 
               {mapUrl ? (
-                <img
-                  className="directions-modal-map"
-                  src={mapUrl}
-                  alt={`${name || "Building"} map`}
-                />
+                <>
+                  {!directionsMapLoaded && (
+                    <div className="directions-map-loading" role="status">
+                      <div className="loading-indicator">
+                        <span className="loading-ring" aria-hidden="true" />
+                        <img
+                          className="marker-popup-loading-cookie"
+                          src="/icons/Map%20Icons/CookieFull.png"
+                          alt="Loading"
+                        />
+                      </div>
+                    </div>
+                  )}
+                  <img
+                    className="directions-modal-map"
+                    src={mapUrl}
+                    alt={`${name || "Building"} map`}
+                    onLoad={async (event) => {
+                      const loadedImage = event.currentTarget;
+                      if (loadedImage.decode) {
+                        await loadedImage.decode().catch(() => undefined);
+                      }
+                      setDirectionsMapLoaded(true);
+                    }}
+                    onError={() => setDirectionsMapLoaded(true)}
+                    hidden={!directionsMapLoaded}
+                  />
+                </>
               ) : (
                 <p>No map image available for this location.</p>
               )}
@@ -194,29 +258,10 @@ const foodAndDrinkClosedIcon = L.icon({
   popupAnchor: POPUP_ANCHOR,
 });
 
-function toMinutes(timeStr) {
-  if (!timeStr) return 0;
-  const [hours, minutes] = timeStr.split(":").map(Number);
-  return hours * 60 + minutes;
-}
-
-function isBuildingOpen(openingTimes, now = new Date()) {
-  // If the array for opening times doesn't exist in DB, just say building is open for now
-  if (!openingTimes) return true;
-
-  const dayIndex = now.getDay();
-  const currentMinutes = now.getHours() * 60 + now.getMinutes();
-  const todayRanges = [openingTimes[dayIndex], openingTimes[dayIndex + 7]];
-
-  return todayRanges.some((range) => {
-    if (!range?.[0] || !range?.[1]) return false;
-    const openMinutes = toMinutes(range[0]);
-    const closeMinutes = toMinutes(range[1]);
-    if (!Number.isFinite(openMinutes) || !Number.isFinite(closeMinutes)) return false;
-    return closeMinutes <= openMinutes
-      ? currentMinutes >= openMinutes || currentMinutes < closeMinutes
-      : currentMinutes >= openMinutes && currentMinutes < closeMinutes;
-  });
+function setPopupPositionFromMap(map, latitude, longitude, setPosition) {
+  if (latitude == null || longitude == null) return;
+  const point = map.latLngToContainerPoint([latitude, longitude]);
+  setPosition({ x: point.x, y: point.y });
 }
 
 export function VendingMachineMarker({
@@ -235,29 +280,79 @@ export function VendingMachineMarker({
   const markerLayerRef = useRef(null);
   const popupOverlayRef = useRef(null);
   const centeredPopupRef = useRef(false);
+  const popupCloseTimerRef = useRef(null);
   const map = useMap();
   const [popupOpen, setPopupOpen] = useState(false);
+  const [popupClosing, setPopupClosing] = useState(false);
   const [popupPosition, setPopupPosition] = useState(null);
   const [popupImageLoaded, setPopupImageLoaded] = useState(false);
+  const [popupImageDimensions, setPopupImageDimensions] = useState(null);
   const latitude = position?.[0];
   const longitude = position?.[1];
-  const hasPopupImage = Boolean(machines?.[0]?.image);
+  const firstMachineImage = machines?.[0]?.image;
 
   useEffect(() => {
-    const updatePopupPosition = () => {
-      if (latitude == null || longitude == null) return;
-      const point = map.latLngToContainerPoint([latitude, longitude]);
-      setPopupPosition({ x: point.x, y: point.y });
+    if (!popupOpen) return undefined;
+    if (!firstMachineImage) {
+      setPopupImageDimensions(null);
+      setPopupImageLoaded(true);
+      return undefined;
+    }
+
+    let active = true;
+    setPopupImageDimensions(null);
+    setPopupImageLoaded(false);
+
+    const image = new window.Image();
+    let resolving = false;
+    const resolveImageSize = async () => {
+      if (!active || resolving) return;
+      resolving = true;
+      if (image.naturalWidth && image.naturalHeight && image.decode) {
+        await image.decode().catch(() => undefined);
+      }
+      if (!active) return;
+      setPopupImageDimensions(
+        image.naturalWidth && image.naturalHeight
+          ? { width: image.naturalWidth, height: image.naturalHeight }
+          : null
+      );
+      setPopupImageLoaded(true);
     };
+
+    image.onload = resolveImageSize;
+    image.onerror = resolveImageSize;
+    image.src = firstMachineImage;
+    if (image.complete) resolveImageSize();
+
+    return () => {
+      active = false;
+      image.onload = null;
+      image.onerror = null;
+    };
+  }, [popupOpen, firstMachineImage]);
+
+  useEffect(() => {
     const handlePopupOpen = ({ popup }) => {
       if (popup !== popupRef.current) return;
-      updatePopupPosition();
+      if (popupCloseTimerRef.current) window.clearTimeout(popupCloseTimerRef.current);
+      popupCloseTimerRef.current = null;
+      setPopupClosing(false);
+      setPopupPositionFromMap(map, latitude, longitude, setPopupPosition);
       centeredPopupRef.current = false;
-      setPopupImageLoaded(!hasPopupImage);
+      setPopupImageDimensions(null);
+      setPopupImageLoaded(!firstMachineImage);
       setPopupOpen(true);
     };
     const handlePopupClose = ({ popup }) => {
-      if (popup === popupRef.current) setPopupOpen(false);
+      if (popup !== popupRef.current) return;
+      if (popupCloseTimerRef.current) window.clearTimeout(popupCloseTimerRef.current);
+      setPopupClosing(true);
+      popupCloseTimerRef.current = window.setTimeout(() => {
+        setPopupOpen(false);
+        setPopupClosing(false);
+        popupCloseTimerRef.current = null;
+      }, 300);
     };
 
     map.on("popupopen", handlePopupOpen);
@@ -265,21 +360,19 @@ export function VendingMachineMarker({
     return () => {
       map.off("popupopen", handlePopupOpen);
       map.off("popupclose", handlePopupClose);
+      if (popupCloseTimerRef.current) window.clearTimeout(popupCloseTimerRef.current);
     };
-  }, [map, latitude, longitude, hasPopupImage]);
+  }, [map, latitude, longitude, firstMachineImage]);
 
   useEffect(() => {
     if (!popupOpen) return undefined;
 
-    const updatePopupPosition = () => {
-      if (latitude == null || longitude == null) return;
-      const point = map.latLngToContainerPoint([latitude, longitude]);
-      setPopupPosition({ x: point.x, y: point.y });
-    };
+    const handleMapChange = () =>
+      setPopupPositionFromMap(map, latitude, longitude, setPopupPosition);
 
-    map.on("move zoom resize", updatePopupPosition);
-    updatePopupPosition();
-    return () => map.off("move zoom resize", updatePopupPosition);
+    map.on("move zoom resize", handleMapChange);
+    handleMapChange();
+    return () => map.off("move zoom resize", handleMapChange);
   }, [map, popupOpen, latitude, longitude]);
 
   useLayoutEffect(() => {
@@ -289,20 +382,21 @@ export function VendingMachineMarker({
   }, [popupPosition]);
 
   useLayoutEffect(() => {
-    if (!popupOpen || !popupImageLoaded || !popupPosition || !popupOverlayRef.current || centeredPopupRef.current) {
-      return;
-    }
+    if (!popupOpen || popupClosing || !popupImageLoaded || !popupPosition || !popupOverlayRef.current || centeredPopupRef.current) return;
+
+    centeredPopupRef.current = true;
 
     const popupBounds = popupOverlayRef.current.getBoundingClientRect();
     const mapBounds = map.getContainer().getBoundingClientRect();
     const offsetX = mapBounds.left + mapBounds.width / 2 - (popupBounds.left + popupBounds.width / 2);
     const offsetY = mapBounds.top + mapBounds.height / 2 - (popupBounds.top + popupBounds.height / 2);
+    const panX = Math.round(-offsetX);
+    const panY = Math.round(-offsetY);
 
-    centeredPopupRef.current = true;
-    if (Math.abs(offsetX) > 1 || Math.abs(offsetY) > 1) {
-      map.panBy([-offsetX, -offsetY], { animate: true, duration: 0.35 });
+    if (panX !== 0 || panY !== 0) {
+      map.panBy([panX, panY], { animate: true, duration: 0.35 });
     }
-  }, [map, popupOpen, popupImageLoaded, popupPosition]);
+  }, [map, popupOpen, popupClosing, popupImageLoaded, popupPosition]);
 
   if (!position) return null;
 
@@ -347,7 +441,7 @@ export function VendingMachineMarker({
         ? createPortal(
             <div
               ref={popupOverlayRef}
-              className="leaflet-popup vending-machine-floating-popup"
+              className={`leaflet-popup vending-machine-floating-popup${popupClosing ? " is-closing" : ""}`}
             >
               <button
                 className="marker-popup-close"
@@ -369,6 +463,8 @@ export function VendingMachineMarker({
                   </h3>
                   <VendingMachineSlider
                     machines={machines}
+                    imageDimensions={popupImageDimensions}
+                    imageReady={popupImageLoaded}
                     onImageLoad={() => {
                       popupRef.current?.update();
                       setPopupImageLoaded(true);
