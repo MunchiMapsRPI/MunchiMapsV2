@@ -859,7 +859,7 @@
   },
   "location": {
     "building": "North Hall",
-    "directions": "The doors are at the front of the building, facing Save Avenue. After walking in, you'll be on the first floor. Head to the middle area of the floor, and you'll find the vending machines.",
+    "directions": "The doors are at the front of the building, facing Sage Avenue. After walking in, you'll be on the first floor. Head to the middle area of the floor, and you'll find the vending machines.",
     "geolocation": {
       "type": "Point",
       "coordinates": [
@@ -867,7 +867,7 @@
         -73.67984028673331
       ]
     },
-    "disabled_directions": "Same as above",
+    "disabled_directions": "Same as above.",
     "opening_times": [
       [
         "0:00",
@@ -935,7 +935,7 @@
       "contents": []
     }
   ],
-  "map": ""
+  "map": "https://raw.githubusercontent.com/MunchiMapsRPI/MunchiMapsV2/refs/heads/main/data/images/North%20Hall/NorthHallMap.png"
 },
 {
   "_id": {
@@ -1788,6 +1788,34 @@
       [
         "12:00",
         "20:00"
+      ],
+      [
+        "",
+        ""
+      ],
+      [
+        "0:00",
+        "2:00"
+      ],
+      [
+        "0:00",
+        "2:00"
+      ],
+      [
+        "0:00",
+        "2:00"
+      ],
+      [
+        "0:00",
+        "2:00"
+      ],
+      [
+        "0:00",
+        "2:00"
+      ],
+      [
+        "",
+        ""
       ]
     ]
   },
@@ -2159,7 +2187,7 @@
       ]
     ]
   },
-  "contents": "drink",
+  "contents": "food&drink",
   "access": "RPI ID",
   "machines": [
     {
@@ -2196,4 +2224,88 @@
     }
   ],
   "map": "https://raw.githubusercontent.com/MunchiMapsRPI/MunchiMapsV2/refs/heads/main/data/images/DCC/DCCMap.png"
+},
+{
+  "_id": {
+    "$oid": "6aff1cd4ed1edf4f7ca35530"
+  },
+  "location": {
+    "building": "Center for Biotechnology and Interdisciplinary Studies (CBIS)",
+    "directions": "Go through door, take second left, vending machines should be in cubby in 2305B.",
+    "geolocation": {
+      "type": "Point",
+      "coordinates": [
+        42.7281896,
+        -73.6784239
+      ]
+    },
+    "disabled_directions": "Same as above.",
+    "opening_times": [
+      [
+        "",
+        ""
+      ],
+      [
+        "8:00",
+        "17:00"
+      ],
+      [
+        "8:00",
+        "17:00"
+      ],
+      [
+        "8:00",
+        "17:00"
+      ],
+      [
+        "8:00",
+        "17:00"
+      ],
+      [
+        "8:00",
+        "17:00"
+      ],
+      [
+        "",
+        ""
+      ]
+    ]
+  },
+  "contents": "food&drink",
+  "access": "RPI ID",
+  "machines": [
+    {
+      "payment": {
+        "accepts": [
+          "Cash",
+          "Card",
+          "Flex",
+          "RAD",
+          "Coins"
+        ],
+        "info": ""
+      },
+      "working": true,
+      "image": "https://raw.githubusercontent.com/MunchiMapsRPI/MunchiMapsV2/refs/heads/main/data/images/CBIS/CBISDrink1.jpg",
+      "category": "drink",
+      "contents": []
+    },
+    {
+      "payment": {
+        "accepts": [
+          "Cash",
+          "Card",
+          "Flex",
+          "RAD",
+          "Coins"
+        ],
+        "info": ""
+      },
+      "working": true,
+      "image": "https://raw.githubusercontent.com/MunchiMapsRPI/MunchiMapsV2/refs/heads/main/data/images/CBIS/CBISSnack1.jpg",
+      "category": "food",
+      "contents": []
+    }
+  ],
+  "map": "https://raw.githubusercontent.com/MunchiMapsRPI/MunchiMapsV2/refs/heads/main/data/images/CBIS/CBISMap.png"
 }]
