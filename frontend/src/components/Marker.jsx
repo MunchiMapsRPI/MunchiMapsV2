@@ -301,8 +301,30 @@ export function VendingMachineMarker({
     }
 
     let active = true;
+    const preloadedImages = [];
     setPopupImageDimensions(null);
     setPopupImageLoaded(false);
+
+    const preloadRemainingMachines = () => {
+      if (!active) return;
+
+      if (Array.isArray(machines) && machines.length > 1) {
+        machines.slice(1).forEach((m) => {
+          if (!m?.image) return;
+          const bgImg = new window.Image();
+          bgImg.decoding = "async";
+          bgImg.src = m.image;
+          preloadedImages.push(bgImg);
+        });
+      }
+
+      if (mapUrl) {
+        const bgMap = new window.Image();
+        bgMap.decoding = "async";
+        bgMap.src = mapUrl;
+        preloadedImages.push(bgMap);
+      }
+    };
 
     const image = new window.Image();
     let resolving = false;
@@ -319,6 +341,8 @@ export function VendingMachineMarker({
           : null
       );
       setPopupImageLoaded(true);
+
+      preloadRemainingMachines();
     };
 
     image.onload = resolveImageSize;
@@ -330,8 +354,11 @@ export function VendingMachineMarker({
       active = false;
       image.onload = null;
       image.onerror = null;
+      preloadedImages.forEach((bgImg) => {
+        bgImg.src = "";
+      });
     };
-  }, [popupOpen, firstMachineImage]);
+  }, [popupOpen, firstMachineImage, machines, mapUrl]);
 
   useEffect(() => {
     const handlePopupOpen = ({ popup }) => {
