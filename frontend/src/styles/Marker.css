@@ -200,6 +200,8 @@
 .directions-modal-title {
   margin-top: 0;
   margin-bottom: 16px;
+  padding-right: 36px;
+  overflow-wrap: anywhere;
 }
 
 .directions-map-loading {

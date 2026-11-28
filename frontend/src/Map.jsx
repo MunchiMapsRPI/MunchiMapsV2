@@ -30,10 +30,12 @@ function TilePixelSnapper() {
     if (!pane) return undefined;
 
     let frame = 0;
+    let moving = false;
     let dprQuery;
 
     const snap = () => {
       frame = 0;
+      if (moving) return;
       const devicePixelRatio = window.devicePixelRatio || 1;
       const containers = [...pane.querySelectorAll('.leaflet-tile-container')];
       const activeContainer = containers.find((container) =>
@@ -60,6 +62,17 @@ function TilePixelSnapper() {
       if (!frame) frame = requestAnimationFrame(snap);
     };
 
+    const handleMoveStart = () => {
+      moving = true;
+      if (frame) cancelAnimationFrame(frame);
+      frame = 0;
+    };
+
+    const handleMoveEnd = () => {
+      moving = false;
+      scheduleSnap();
+    };
+
     const watchDevicePixelRatio = () => {
       dprQuery?.removeEventListener('change', handleDevicePixelRatioChange);
       dprQuery = window.matchMedia(`(resolution: ${window.devicePixelRatio || 1}dppx)`);
@@ -72,12 +85,14 @@ function TilePixelSnapper() {
     };
 
     watchDevicePixelRatio();
-    map.on('move zoomend viewreset resize', scheduleSnap);
+    map.on('movestart zoomstart', handleMoveStart);
+    map.on('moveend zoomend viewreset resize', handleMoveEnd);
     map.on('layeradd', scheduleSnap);
     scheduleSnap();
 
     return () => {
-      map.off('move zoomend viewreset resize', scheduleSnap);
+      map.off('movestart zoomstart', handleMoveStart);
+      map.off('moveend zoomend viewreset resize', handleMoveEnd);
       map.off('layeradd', scheduleSnap);
       dprQuery?.removeEventListener('change', handleDevicePixelRatioChange);
       if (frame) cancelAnimationFrame(frame);

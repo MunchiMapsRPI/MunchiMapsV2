@@ -279,7 +279,8 @@ export function VendingMachineMarker({
   const popupRef = useRef(null);
   const markerLayerRef = useRef(null);
   const popupOverlayRef = useRef(null);
-  const centeredPopupRef = useRef(false);
+  const centeredPopupRef = useRef({ onOpen: false, afterImage: false });
+  const popupPanInProgressRef = useRef(false);
   const popupCloseTimerRef = useRef(null);
   const map = useMap();
   const [popupOpen, setPopupOpen] = useState(false);
@@ -339,7 +340,8 @@ export function VendingMachineMarker({
       popupCloseTimerRef.current = null;
       setPopupClosing(false);
       setPopupPositionFromMap(map, latitude, longitude, setPopupPosition);
-      centeredPopupRef.current = false;
+      centeredPopupRef.current = { onOpen: false, afterImage: false };
+      popupPanInProgressRef.current = false;
       setPopupImageDimensions(null);
       setPopupImageLoaded(!firstMachineImage);
       setPopupOpen(true);
@@ -382,9 +384,15 @@ export function VendingMachineMarker({
   }, [popupPosition]);
 
   useLayoutEffect(() => {
-    if (!popupOpen || popupClosing || !popupImageLoaded || !popupPosition || !popupOverlayRef.current || centeredPopupRef.current) return;
+    if (!popupOpen || popupClosing || !popupPosition || !popupOverlayRef.current) return;
 
-    centeredPopupRef.current = true;
+    const shouldCenterOnOpen = !centeredPopupRef.current.onOpen;
+    const shouldCenterAfterImage = popupImageLoaded && !centeredPopupRef.current.afterImage;
+    if (!shouldCenterOnOpen && !shouldCenterAfterImage) return;
+    if (!shouldCenterOnOpen && popupPanInProgressRef.current) return;
+
+    centeredPopupRef.current.onOpen = true;
+    if (popupImageLoaded) centeredPopupRef.current.afterImage = true;
 
     const popupBounds = popupOverlayRef.current.getBoundingClientRect();
     const mapBounds = map.getContainer().getBoundingClientRect();
@@ -394,7 +402,14 @@ export function VendingMachineMarker({
     const panY = Math.round(-offsetY);
 
     if (panX !== 0 || panY !== 0) {
+      popupPanInProgressRef.current = true;
+      map.once("moveend", () => {
+        popupPanInProgressRef.current = false;
+        setPopupPositionFromMap(map, latitude, longitude, setPopupPosition);
+      });
       map.panBy([panX, panY], { animate: true, duration: 0.35 });
+    } else {
+      popupPanInProgressRef.current = false;
     }
   }, [map, popupOpen, popupClosing, popupImageLoaded, popupPosition]);
 
