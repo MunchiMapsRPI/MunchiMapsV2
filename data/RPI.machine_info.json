@@ -339,7 +339,7 @@
   },
   "location": {
     "building": "East Campus Athletic Village (ECAV)",
-    "directions": "From the parking lot, walk through the South entrance. Walk down the hallway and make a right where you see a reception desk. The machines are in a room right next to the gymnasium entrance",
+    "directions": "From the parking lot, go through the South entrance. Go down the hallway and make a right where you see a reception desk. The machines are in a room right next to the gymnasium entrance",
     "geolocation": {
       "type": "Point",
       "coordinates": [
@@ -523,7 +523,7 @@
   },
   "location": {
     "building": "Greene Building",
-    "directions": "From the south entrance, walk up the stairs to the 3rd floor. The machine is to your right down the hall.",
+    "directions": "From the south entrance, go up the stairs to the 3rd floor. The machine is to your right down the hall.",
     "geolocation": {
       "type": "Point",
       "coordinates": [
@@ -607,7 +607,7 @@
   },
   "location": {
     "building": "Russell Sage Laboratory",
-    "directions": "From the main entrance walk right down the stairs. Once downstairs make a right. You will get to a seperate drink and vending machine. To get to the other machine, walk to the fifth floor through the right staircase. Take a right to the lounge area.",
+    "directions": "From the main entrance go right down the stairs. Once downstairs make a right. You will get to a seperate drink and vending machine. To get to the other machine, go to the fifth floor through the right staircase. Take a right to the lounge area.",
     "geolocation": {
       "type": "Point",
       "coordinates": [
@@ -791,7 +791,7 @@
   },
   "location": {
     "building": "West Hall",
-    "directions": "Take the side entrance by the southeast stairs. Walk up the stairs ahead of you to the 3rd floor. Make a right and the machine is down the hall by the northwest stairs.",
+    "directions": "Take the side entrance by the southeast stairs. Go up the stairs ahead of you to the 3rd floor. Make a right and the machine is down the hall by the northwest stairs.",
     "geolocation": {
       "type": "Point",
       "coordinates": [
@@ -799,7 +799,7 @@
         -73.68339
       ]
     },
-    "disabled_directions": "On Sage Avenue, turn onto a road that starts between 2 brick pillars on the north side of West Hall. Make a right when entering West Hall and walk down the hall, make a left where there should be an elevator sign. Then make a right when at the middle of the hallway and enter the elevator. From the elevator, make a right and the machine is to your left in the hallway on the 3rd floor.",
+    "disabled_directions": "On Sage Avenue, turn onto a road that starts between 2 brick pillars on the north side of West Hall. Make a right when entering West Hall and go down the hall, make a left where there should be an elevator sign. Then make a right when at the middle of the hallway and enter the elevator. From the elevator, make a right and the machine is to your left in the hallway on the 3rd floor.",
     "opening_times": [
       [
         "7:00",
@@ -859,7 +859,7 @@
   },
   "location": {
     "building": "North Hall",
-    "directions": "The doors are at the front of the building, facing Sage Avenue. After walking in, you'll be on the first floor. Head to the middle area of the floor, and you'll find the vending machines.",
+    "directions": "The doors are at the front of the building, facing Sage Avenue. After going in, you'll be on the first floor. Head to the middle area of the floor, and you'll find the vending machines.",
     "geolocation": {
       "type": "Point",
       "coordinates": [
@@ -1211,7 +1211,7 @@
   },
   "location": {
     "building": "Low Center for Industrial Innovation (CII)",
-    "directions": "Enter Lowe through the 3000 level floor. Use the entrance near the RPI Walk-Over Bridge. Once inside go to the end of the lobby towards the door that leads to the stairs. Walk up to the 4000 level floor. From there go forward on the hallway, not to the right (you will see a window at the end of the hallway). Turn right at the end of that hallway and the vending machines will be there in a small room next to the men’s bathroom.",
+    "directions": "Enter Lowe through the 3000 level floor. Use the entrance near the RPI Go-Over Bridge. Once inside go to the end of the lobby towards the door that leads to the stairs. Go up to the 4000 level floor. From there go forward on the hallway, not to the right (you will see a window at the end of the hallway). Turn right at the end of that hallway and the vending machines will be there in a small room next to the men’s bathroom.",
     "geolocation": {
       "type": "Point",
       "coordinates": [
@@ -1279,7 +1279,7 @@
   },
   "location": {
     "building": "Warren Hall",
-    "directions": "Enter Lowe through the 3000 level floor. Use the entrance near the RPI Walk-Over Bridge. Once inside go to the end of the lobby towards the door that leads to the stairs. Walk up to the 4000 level floor. From there go forward on the hallway, not to the right (you will see a window at the end of the hallway). Turn right at the end of that hallway and the vending machines will be there in a small room next to the men’s bathroom.",
+    "directions": "Enter Lowe through the 3000 level floor. Use the entrance near the RPI Go-Over Bridge. Once inside go to the end of the lobby towards the door that leads to the stairs. Go up to the 4000 level floor. From there go forward on the hallway, not to the right (you will see a window at the end of the hallway). Turn right at the end of that hallway and the vending machines will be there in a small room next to the men’s bathroom.",
     "geolocation": {
       "type": "Point",
       "coordinates": [
@@ -1347,7 +1347,7 @@
   },
   "location": {
     "building": "Voorhees Computing Center (VCC)",
-    "directions": "Walk through the double doors, first corner room to the left.",
+    "directions": "Go through the double doors, first corner room to the left.",
     "geolocation": {
       "type": "Point",
       "coordinates": [
@@ -1879,7 +1879,7 @@
   },
   "location": {
     "building": "Mueller Center",
-    "directions": "From the North entrance, walk straight ahead until you reach the double doors to the Armory. The vending machine is to your right next to the bathrooms.",
+    "directions": "From the North entrance, go straight ahead until you reach the double doors to the Armory. The vending machine is to your right next to the bathrooms.",
     "geolocation": {
       "type": "Point",
       "coordinates": [
@@ -2147,7 +2147,7 @@
   },
   "location": {
     "building": "Darrin Communications Center (DCC)",
-    "directions": " Enter DCC from walkway entrance. Walk across DCC until you reach the stairs at the corner end of the building. Go down the stairs to the 200 level floor, the vending machines will be next to the base of the stairs.",
+    "directions": " Enter DCC from walkway entrance. Go across DCC until you reach the stairs at the corner end of the building. Go down the stairs to the 200 level floor, the vending machines will be next to the base of the stairs.",
     "geolocation": {
       "type": "Point",
       "coordinates": [
@@ -2155,7 +2155,7 @@
         -73.67942
       ]
     },
-    "disabled_directions": "Enter Lowe entrance and take the elevators in Lowe lobby. Go to the 2nd floor then walk down the hallway until you reach a fork in the road. Take a left and follow the sign that says DCC/JEC Path of travel with an arrow pointin in the right direction. From there continue forward then enter through the door that says 253. There you will find the stairs, but ignore them and continue down the hallway. Then go down the long hallway until you reach a fork in the road, then turn left towards a sign that says DCC/JEC Path of travel for Walkway closure. Then turn left at the next fork towards the DCC exit, where you will find the vending machines next to the stairs on the left.",
+    "disabled_directions": "Enter Lowe entrance and take the elevators in Lowe lobby. Go to the 2nd floor then go down the hallway until you reach a fork in the road. Take a left and follow the sign that says DCC/JEC Path of travel with an arrow pointin in the right direction. From there continue forward then enter through the door that says 253. There you will find the stairs, but ignore them and continue down the hallway. Then go down the long hallway until you reach a fork in the road, then turn left towards a sign that says DCC/JEC Path of travel for Goway closure. Then turn left at the next fork towards the DCC exit, where you will find the vending machines next to the stairs on the left.",
     "opening_times": [
       [
         "6:00",
