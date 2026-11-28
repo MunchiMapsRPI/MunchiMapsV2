@@ -18,7 +18,14 @@ const RPISchema = new mongoose.Schema({
             3: { 0: String, 1: String },
             4: { 0: String, 1: String },
             5: { 0: String, 1: String },
-            6: { 0: String, 1: String }
+            6: { 0: String, 1: String },
+            7: { 0: String, 1: String },
+            8: { 0: String, 1: String },
+            9: { 0: String, 1: String },
+            10: { 0: String, 1: String },
+            11: { 0: String, 1: String },
+            12: { 0: String, 1: String },
+            13: { 0: String, 1: String }
         }
     },
     contents: String,

@@ -18,13 +18,50 @@ const KONAMI_CODE = [
   'b', 'a',
 ];
 
+const RAINBOW_STORAGE_KEY = 'munchimaps-rainbow-mode';
+const getSavedRainbowMode = () =>
+  typeof window !== 'undefined' && window.localStorage.getItem(RAINBOW_STORAGE_KEY) === 'true';
+
+function useCookieRainExit(cookieRefs, active, onComplete) {
+  const activeRef = useRef(active);
+  const onCompleteRef = useRef(onComplete);
+  const finishedRef = useRef(new Set());
+  activeRef.current = active;
+  onCompleteRef.current = onComplete;
+
+  useEffect(() => {
+    if (!active) return;
+    finishedRef.current.clear();
+    cookieRefs.current.forEach((cookie) => cookie?.style.removeProperty('visibility'));
+  }, [active, cookieRefs]);
+
+  return (event) => {
+    if (activeRef.current || finishedRef.current.has(event.currentTarget)) return;
+    event.currentTarget.style.visibility = 'hidden';
+    finishedRef.current.add(event.currentTarget);
+    if (finishedRef.current.size === cookieRefs.current.length) onCompleteRef.current?.();
+  };
+}
+
+function CookieRain({ active, onComplete }) {
+  const cookieRefs = useRef([]);
+  const onFallEnd = useCookieRainExit(cookieRefs, active, onComplete);
+  return <div className="cookie-rain" aria-hidden="true">{Array.from({ length: 20 }, (_, index) => <img key={index} ref={(node) => { cookieRefs.current[index] = node; }} className="cookie-rain-item" src="/icons/Map%20Icons/CookieFull.png" alt="" onAnimationIteration={onFallEnd} style={{ '--cookie-left': `${(index * 47) % 100}%`, '--cookie-duration': `${6 + (index % 5)}s`, '--cookie-delay': `${-((index * 3) % 10)}s` }} />)}</div>;
+}
 
 function Map() {
   const [vendingMachines, setVendingMachines] = useState([]);
   const [userLocation, setUserLocation] = useState(null);
   const mapRef = useRef(null);
   const markerRefs = useRef({}); // Store references to markers
-  const [rainbow, setRainbow] = useState(false);
+  const [rainbow, setRainbow] = useState(getSavedRainbowMode);
+  const [cookieRainVisible, setCookieRainVisible] = useState(getSavedRainbowMode);
+
+  useEffect(() => {
+    document.body.classList.toggle('rainbow-mode', rainbow);
+    window.localStorage.setItem(RAINBOW_STORAGE_KEY, String(rainbow));
+    return () => document.body.classList.remove('rainbow-mode');
+  }, [rainbow]);
 
   useEffect(() => {
     fetch(`${API_BASE_URL}/getInfo`)
@@ -32,6 +69,37 @@ function Map() {
       .then(data => setVendingMachines(data))
       .catch(err => console.error('Failed to fetch info:', err));
   }, []);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || vendingMachines.length === 0) return undefined;
+
+    const markerLocations = vendingMachines
+      .map((machine) => machine.location?.geolocation?.coordinates)
+      .filter((coordinates) =>
+        Array.isArray(coordinates) &&
+        coordinates.length >= 2 &&
+        Number.isFinite(coordinates[0]) &&
+        Number.isFinite(coordinates[1])
+      )
+      .map(([latitude, longitude]) => [latitude, longitude]);
+
+    if (markerLocations.length === 0) return undefined;
+
+    const fitMarkers = () => {
+      const horizontalPadding = Math.min(48, Math.max(16, Math.round(map.getSize().x * 0.04)));
+      map.fitBounds(markerLocations, {
+        paddingTopLeft: [horizontalPadding, 80],
+        paddingBottomRight: [horizontalPadding, 100],
+        maxZoom: 18,
+        animate: false,
+      });
+    };
+
+    fitMarkers();
+    map.on('resize', fitMarkers);
+    return () => map.off('resize', fitMarkers);
+  }, [vendingMachines]);
 
   // Get user's location
   useEffect(() => {
@@ -77,6 +145,7 @@ function Map() {
 
         if (matched) {
           setRainbow((prev) => !prev);
+          setCookieRainVisible(true);
         }
 
         keyBufferRef.current = [];
@@ -163,8 +232,8 @@ function Map() {
       <div className={'logo-title'}>
         <img src="/icons/MunchiMaps%20Logos/MunchiMapsCroppedLogo.png" alt="MunchiMaps" />
       </div>
-      <div id="map-container" className={rainbow ? 'rainbow' : ''}>
-        <MapContainer ref={mapRef} center={[42.729014, -73.676728]} zoom={17} minZoom={15} maxZoom={22} scrollWheelZoom={true} zoomControl={false} style={{ height: "100vh", width: "100%" }}>
+      <div id="map-container">
+        <MapContainer ref={mapRef} center={[42.729014, -73.676728]} zoom={17} minZoom={12} maxZoom={22} scrollWheelZoom={true} zoomControl={false} style={{ height: "100vh", width: "100%" }}>
           <TileLayer
             attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
             url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
@@ -198,6 +267,12 @@ function Map() {
         onMapKeyClick={handleMapKeyClick}
         onHelpClick={handleHelpClick}
       />
+      {cookieRainVisible && (
+        <CookieRain
+          active={rainbow}
+          onComplete={() => setCookieRainVisible(false)}
+        />
+      )}
     </>
   )
 }

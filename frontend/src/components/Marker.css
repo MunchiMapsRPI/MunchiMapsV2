@@ -1,0 +1,153 @@
+.vending-machine-slider {
+  width: 100%;
+  max-width: 100%;
+  margin: 0 auto;
+}
+
+.machine-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 100%;
+}
+
+.machine-actions,
+.machine-navigation {
+  display: flex;
+  width: 100%;
+}
+
+.marker-popup-content {
+  box-sizing: border-box;
+  width: 280px;
+  max-width: calc(100vw - 88px);
+  caret-color: transparent;
+}
+
+.marker-popup-content h3 {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.machine-actions {
+  margin-bottom: 30px;
+}
+
+.machine-control-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 50%;
+  height: 70px;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  cursor: pointer;
+  outline: none;
+}
+
+.machine-control-button strong {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  text-align: center;
+  white-space: normal;
+}
+
+.machine-report-icon {
+  display: block;
+  width: 30px;
+  height: 30px;
+}
+
+.machine-arrow {
+  display: block;
+  width: 32px;
+  height: 32px;
+}
+
+.directions-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000001;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background-color: rgba(0, 0, 0, 0.75);
+  pointer-events: auto;
+}
+
+.directions-modal-panel {
+  position: relative;
+  box-sizing: border-box;
+  width: min(92vw, 720px);
+  max-height: 90vh;
+  overflow: auto;
+  padding: 20px;
+  border-radius: 12px;
+  background-color: white;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+}
+
+.directions-modal-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  border: none;
+  background: transparent;
+  font-size: 24px;
+  cursor: pointer;
+}
+
+.directions-modal-title {
+  margin-top: 0;
+  margin-bottom: 16px;
+}
+
+.directions-modal-map {
+  display: block;
+  width: 100%;
+  max-height: 400px;
+  margin-bottom: 16px;
+  object-fit: contain;
+}
+
+.directions-modal-section {
+  margin-bottom: 20px;
+}
+
+.directions-modal-section p {
+  margin: 8px 0 0;
+}
+
+.vending-machine-floating-popup {
+  position: fixed;
+  z-index: 1000000;
+  top: calc(var(--popup-y, 0px) - 50px);
+  left: var(--popup-x, 0px);
+  margin: 0;
+  transform: translate(-50%, -100%);
+}
+
+.marker-popup-close {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+}
+

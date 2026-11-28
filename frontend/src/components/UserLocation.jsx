@@ -19,17 +19,19 @@ function toMinutes(timeStr) {
 function isBuildingOpen(openingTimes, now = new Date()) {
   if (!openingTimes) return true;
 
-  const todayHours = openingTimes[now.getDay()];
-  if (!todayHours || !todayHours[0] || !todayHours[1]) return false;
-
+  const dayIndex = now.getDay();
+  const todayRanges = [openingTimes[dayIndex], openingTimes[dayIndex + 7]];
   const currentMinutes = now.getHours() * 60 + now.getMinutes();
-  const openMinutes = toMinutes(todayHours[0]);
-  const closeMinutes = toMinutes(todayHours[1]);
 
-  if (closeMinutes <= openMinutes) {
-    return currentMinutes >= openMinutes || currentMinutes < closeMinutes;
-  }
-  return currentMinutes >= openMinutes && currentMinutes < closeMinutes;
+  return todayRanges.some((range) => {
+    if (!range?.[0] || !range?.[1]) return false;
+    const openMinutes = toMinutes(range[0]);
+    const closeMinutes = toMinutes(range[1]);
+    if (!Number.isFinite(openMinutes) || !Number.isFinite(closeMinutes)) return false;
+    return closeMinutes <= openMinutes
+      ? currentMinutes >= openMinutes || currentMinutes < closeMinutes
+      : currentMinutes >= openMinutes && currentMinutes < closeMinutes;
+  });
 }
 
 // Haversine distance in meters between two [lat, lng] points

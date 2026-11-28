@@ -4,6 +4,10 @@
   z-index: 1;
 }
 
+.native-marker-popup {
+  display: none !important;
+}
+
 html, body {
   height: 100%;
   margin: 0;
@@ -929,8 +933,36 @@ html, body {
   transform: scale(1.2);
 }
 
-#map-container.rainbow {
+body.rainbow-mode {
   animation: rainbow-hue 6s linear infinite;
+}
+
+.cookie-rain {
+  position: fixed;
+  inset: 0;
+  z-index: 1000002;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.cookie-rain-item {
+  position: absolute;
+  top: 0;
+  left: var(--cookie-left);
+  width: 32px;
+  height: auto;
+  animation: cookie-fall var(--cookie-duration) linear var(--cookie-delay) infinite;
+  will-change: transform;
+  pointer-events: none;
+}
+
+@keyframes cookie-fall {
+  from {
+    transform: translate3d(0, -48px, 0) rotate(0deg);
+  }
+  to {
+    transform: translate3d(0, 110vh, 0) rotate(540deg);
+  }
 }
 
 @keyframes rainbow-hue {
