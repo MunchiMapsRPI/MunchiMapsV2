@@ -59,7 +59,6 @@ function BottomBar({
               type="button"
               role="option"
               onClick={() => {
-                setSearchQuery(building);
                 setIsSearchOpen(false);
                 onBuildingSelect(building);
                 setSearchQuery('');
