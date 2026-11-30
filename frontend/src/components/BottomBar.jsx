@@ -4,13 +4,46 @@ import { getBuildingMatches } from '../scripts.jsx';
 
 function BottomBar({
   onRecenter,
+  onRecenterDoubleClick,
   onBuildingSelect,
   buildings = [],
 }) {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const searchAreaRef = useRef(null);
+  const lastRecenterTapRef = useRef(0);
   const buildingMatches = getBuildingMatches(buildings, searchQuery);
+
+  useEffect(() => {
+    if (isSearchOpen) return undefined;
+
+    const handleGlobalKeyDown = (event) => {
+      if (
+        event.key !== 'Enter' ||
+        event.repeat ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.altKey
+      ) {
+        return;
+      }
+
+      const target = event.target;
+      if (
+        target instanceof HTMLElement &&
+        (target.isContentEditable ||
+          ['INPUT', 'TEXTAREA', 'SELECT', 'BUTTON', 'A'].includes(target.tagName))
+      ) {
+        return;
+      }
+
+      event.preventDefault();
+      setIsSearchOpen(true);
+    };
+
+    window.addEventListener('keydown', handleGlobalKeyDown);
+    return () => window.removeEventListener('keydown', handleGlobalKeyDown);
+  }, [isSearchOpen]);
 
   useEffect(() => {
     if (!isSearchOpen) return undefined;
@@ -49,6 +82,17 @@ function BottomBar({
     handleSelectBuilding(buildingMatches[0]);
   };
 
+  const handleRecenterClick = () => {
+    const now = Date.now();
+    if (now - lastRecenterTapRef.current < 350) {
+      lastRecenterTapRef.current = 0;
+      onRecenterDoubleClick?.();
+      return;
+    }
+    lastRecenterTapRef.current = now;
+    onRecenter?.();
+  };
+
   return (
     <div className="bottom-bar" ref={searchAreaRef}>
       <button 
@@ -64,6 +108,7 @@ function BottomBar({
           type="text"
           className="search-input"
           placeholder="Search buildings..."
+          enterKeyHint="search"
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           onKeyDown={handleSearchKeyDown}
@@ -89,8 +134,8 @@ function BottomBar({
 
       <button 
         className="bar-button recenter-button"
-        onClick={onRecenter}
-        title="Recenter to your location"
+        onClick={handleRecenterClick}
+        title="Recenter to your location (double-click for nearest open machines)"
       >
         <img src="/icons/MenuIcons/crosshair.svg" alt="Recenter" className="button-icon" />
       </button>

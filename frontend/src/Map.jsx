@@ -137,6 +137,7 @@ function Map() {
   const [userLocation, setUserLocation] = useState(null);
   const mapRef = useRef(null);
   const markerRefs = useRef({}); // Store references to markers
+  const userMarkerRef = useRef(null);
   const [rainbow, setRainbow] = useState(getSavedRainbowMode);
   const [cookieRainVisible, setCookieRainVisible] = useState(getSavedRainbowMode);
 
@@ -289,6 +290,21 @@ function Map() {
     }
   };
 
+  const handleRecenterDoubleClick = () => {
+    const map = mapRef.current;
+    if (!map || !userLocation) return;
+
+    const openUserPopup = () => userMarkerRef.current?.openPopup();
+
+    map.once('moveend', openUserPopup);
+    map.flyTo(userLocation, 18);
+
+    if (map.getZoom() === 18 && map.getCenter().equals(userLocation)) {
+      map.off('moveend', openUserPopup);
+      openUserPopup();
+    }
+  };
+
   const closeMarkerPopups = () => {
     Object.values(markerRefs.current).forEach((marker) => marker?.closePopup());
   };
@@ -344,7 +360,13 @@ function Map() {
             updateWhenZooming={false}
           />
           <TilePixelSnapper />
-          <UserLocationMarker userLocation={userLocation} machines={nearbyCandidates} mapRef={mapRef} markerRefs={markerRefs} />
+          <UserLocationMarker
+            userLocation={userLocation}
+            machines={nearbyCandidates}
+            mapRef={mapRef}
+            markerRefs={markerRefs}
+            userMarkerRef={userMarkerRef}
+          />
           {vendingMachines.map((machine, index) => (
             <VendingMachineMarker
               key={machine._id ?? index}
@@ -364,6 +386,7 @@ function Map() {
       </div>
       <BottomBar
         onRecenter={handleRecenter}
+        onRecenterDoubleClick={handleRecenterDoubleClick}
         onBuildingSelect={handleBuildingSelect}
         buildings={buildings}
       />

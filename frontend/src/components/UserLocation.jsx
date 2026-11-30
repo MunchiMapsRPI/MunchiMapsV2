@@ -57,7 +57,7 @@ function UserLocation({ mapRef }) {
 }
 
 // Export the marker component for use in Map
-export function UserLocationMarker({ userLocation, machines, mapRef, markerRefs }) {
+export function UserLocationMarker({ userLocation, machines, mapRef, markerRefs, userMarkerRef }) {
   const nearest = useMemo(
     () => getNearestOpenMachines(userLocation, machines, 3),
     [userLocation, machines]
@@ -75,7 +75,7 @@ export function UserLocationMarker({ userLocation, machines, mapRef, markerRefs 
   if (!userLocation) return null;
 
   return (
-    <Marker position={userLocation} icon={blueDotIcon}>
+    <Marker ref={userMarkerRef} position={userLocation} icon={blueDotIcon}>
       <Popup className="user-location-popup">
         <div>
           <p><strong>Nearest Open Vending Machines</strong></p>
