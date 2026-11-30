@@ -29,6 +29,26 @@ function BottomBar({
     };
   }, [isSearchOpen]);
 
+  const handleSelectBuilding = (building) => {
+    setIsSearchOpen(false);
+    onBuildingSelect(building);
+    setSearchQuery('');
+  };
+
+  const handleSearchKeyDown = (event) => {
+    if (event.key !== 'Enter') return;
+
+    event.preventDefault();
+
+    if (!searchQuery.trim() || buildingMatches.length === 0) {
+      setIsSearchOpen(false);
+      setSearchQuery('');
+      return;
+    }
+
+    handleSelectBuilding(buildingMatches[0]);
+  };
+
   return (
     <div className="bottom-bar" ref={searchAreaRef}>
       <button 
@@ -46,6 +66,7 @@ function BottomBar({
           placeholder="Search buildings..."
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
+          onKeyDown={handleSearchKeyDown}
           autoFocus
         />
       )}
@@ -58,11 +79,7 @@ function BottomBar({
               key={building}
               type="button"
               role="option"
-              onClick={() => {
-                setIsSearchOpen(false);
-                onBuildingSelect(building);
-                setSearchQuery('');
-              }}
+              onClick={() => handleSelectBuilding(building)}
             >
               {building}
             </button>
