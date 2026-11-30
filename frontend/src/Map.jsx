@@ -12,6 +12,12 @@ const API_BASE_URL = '/api';
 const DEFAULT_MAP_CENTER = [42.729014, -73.676728];
 const DEFAULT_MAP_ZOOM = 17;
 
+const getUserLocationZoom = (map) => {
+  const width = map?.getSize().x ?? (typeof window !== 'undefined' ? window.innerWidth : 1024);
+  const targetZoom = width <= 480 ? 17 : width <= 768 ? 17.5 : 18;
+  return map ? Math.min(targetZoom, map.getMaxZoom()) : targetZoom;
+};
+
 const KONAMI_CODE = [
   'ArrowUp', 'ArrowUp',
   'ArrowDown', 'ArrowDown',
@@ -279,13 +285,15 @@ function Map() {
   };
 
   const handleRecenter = () => {
-    if (!mapRef.current) return;
+    const map = mapRef.current;
+    if (!map) return;
 
     if (userLocation) {
-      mapRef.current.flyTo(userLocation, 18);
-      console.log('Recentering to:', userLocation);
+      const targetZoom = getUserLocationZoom(map);
+      map.flyTo(userLocation, targetZoom);
+      console.log('Recentering to:', userLocation, 'at zoom:', targetZoom);
     } else if (!fitMapToMarkers(true)) {
-      mapRef.current.flyTo(DEFAULT_MAP_CENTER, DEFAULT_MAP_ZOOM);
+      map.flyTo(DEFAULT_MAP_CENTER, DEFAULT_MAP_ZOOM);
       console.log('User location not available, recentering to default:', DEFAULT_MAP_CENTER);
     }
   };
@@ -294,12 +302,13 @@ function Map() {
     const map = mapRef.current;
     if (!map || !userLocation) return;
 
+    const targetZoom = getUserLocationZoom(map);
     const openUserPopup = () => userMarkerRef.current?.openPopup();
 
     map.once('moveend', openUserPopup);
-    map.flyTo(userLocation, 18);
+    map.flyTo(userLocation, targetZoom);
 
-    if (map.getZoom() === 18 && map.getCenter().equals(userLocation)) {
+    if (map.getZoom() === targetZoom && map.getCenter().equals(userLocation)) {
       map.off('moveend', openUserPopup);
       openUserPopup();
     }
