@@ -9,6 +9,8 @@ import { UserLocationMarker } from './components/UserLocation'
 import VendingMachineMarker from './components/Marker';
 
 const API_BASE_URL = '/api';
+const DEFAULT_MAP_CENTER = [42.729014, -73.676728];
+const DEFAULT_MAP_ZOOM = 17;
 
 const KONAMI_CODE = [
   'ArrowUp', 'ArrowUp',
@@ -266,11 +268,14 @@ function Map() {
   };
 
   const handleRecenter = () => {
-    if (userLocation && mapRef.current) {
+    if (!mapRef.current) return;
+
+    if (userLocation) {
       mapRef.current.flyTo(userLocation, 18);
       console.log('Recentering to:', userLocation);
     } else {
-      console.log('User location not available');
+      mapRef.current.flyTo(DEFAULT_MAP_CENTER, DEFAULT_MAP_ZOOM);
+      console.log('User location not available, recentering to default:', DEFAULT_MAP_CENTER);
     }
   };
 
@@ -320,7 +325,7 @@ function Map() {
         <img src="/icons/MunchiMaps%20Logos/MunchiMapsCroppedLogo.png" alt="MunchiMaps" />
       </div>
       <div id="map-container">
-        <MapContainer ref={mapRef} center={[42.729014, -73.676728]} zoom={17} minZoom={12} maxZoom={22} scrollWheelZoom={true} zoomControl={false} fadeAnimation={false} style={{ height: "100vh", width: "100%" }}>
+        <MapContainer ref={mapRef} center={DEFAULT_MAP_CENTER} zoom={DEFAULT_MAP_ZOOM} minZoom={12} maxZoom={22} scrollWheelZoom={true} zoomControl={false} fadeAnimation={false} style={{ height: "100vh", width: "100%" }}>
           <TileLayer
             attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
             url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
