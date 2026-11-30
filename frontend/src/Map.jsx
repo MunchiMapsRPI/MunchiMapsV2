@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useMemo } from 'react'
+import { useState, useEffect, useRef, useMemo, useCallback } from 'react'
 import './styles/Map.css'
 import "leaflet/dist/leaflet.css";
 
@@ -153,36 +153,46 @@ function Map() {
       .catch(err => console.error('Failed to fetch info:', err));
   }, []);
 
-  useEffect(() => {
-    const map = mapRef.current;
-    if (!map || vendingMachines.length === 0) return undefined;
+  const markerLocations = useMemo(
+    () =>
+      vendingMachines
+        .map((machine) => machine.location?.geolocation?.coordinates)
+        .filter((coordinates) =>
+          Array.isArray(coordinates) &&
+          coordinates.length >= 2 &&
+          Number.isFinite(coordinates[0]) &&
+          Number.isFinite(coordinates[1])
+        )
+        .map(([latitude, longitude]) => [latitude, longitude]),
+    [vendingMachines]
+  );
 
-    const markerLocations = vendingMachines
-      .map((machine) => machine.location?.geolocation?.coordinates)
-      .filter((coordinates) =>
-        Array.isArray(coordinates) &&
-        coordinates.length >= 2 &&
-        Number.isFinite(coordinates[0]) &&
-        Number.isFinite(coordinates[1])
-      )
-      .map(([latitude, longitude]) => [latitude, longitude]);
+  const fitMapToMarkers = useCallback(
+    (animate = false) => {
+      const map = mapRef.current;
+      if (!map || markerLocations.length === 0) return false;
 
-    if (markerLocations.length === 0) return undefined;
-
-    const fitMarkers = () => {
       const horizontalPadding = Math.min(48, Math.max(16, Math.round(map.getSize().x * 0.04)));
       map.fitBounds(markerLocations, {
         paddingTopLeft: [horizontalPadding, 80],
         paddingBottomRight: [horizontalPadding, 100],
         maxZoom: 18,
-        animate: false,
+        animate,
       });
-    };
+      return true;
+    },
+    [markerLocations]
+  );
 
-    fitMarkers();
-    map.on('resize', fitMarkers);
-    return () => map.off('resize', fitMarkers);
-  }, [vendingMachines]);
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || markerLocations.length === 0) return undefined;
+
+    const handleResize = () => fitMapToMarkers(false);
+    handleResize();
+    map.on('resize', handleResize);
+    return () => map.off('resize', handleResize);
+  }, [markerLocations, fitMapToMarkers]);
 
   // Get user's location
   useEffect(() => {
@@ -273,7 +283,7 @@ function Map() {
     if (userLocation) {
       mapRef.current.flyTo(userLocation, 18);
       console.log('Recentering to:', userLocation);
-    } else {
+    } else if (!fitMapToMarkers(true)) {
       mapRef.current.flyTo(DEFAULT_MAP_CENTER, DEFAULT_MAP_ZOOM);
       console.log('User location not available, recentering to default:', DEFAULT_MAP_CENTER);
     }
