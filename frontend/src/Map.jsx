@@ -316,6 +316,7 @@ function Map() {
 
   const closeMarkerPopups = () => {
     Object.values(markerRefs.current).forEach((marker) => marker?.closePopup());
+    userMarkerRef.current?.closePopup();
   };
 
   const handleMapKeyClick = () => {
