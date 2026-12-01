@@ -360,7 +360,7 @@ function Map() {
         <img src="/icons/MunchiMaps%20Logos/MunchiMapsCroppedLogo.png" alt="MunchiMaps" />
       </div>
       <div id="map-container">
-        <MapContainer ref={mapRef} center={DEFAULT_MAP_CENTER} zoom={DEFAULT_MAP_ZOOM} minZoom={12} maxZoom={22} scrollWheelZoom={true} zoomControl={false} fadeAnimation={false} style={{ height: "100vh", width: "100%" }}>
+        <MapContainer ref={mapRef} center={DEFAULT_MAP_CENTER} zoom={DEFAULT_MAP_ZOOM} minZoom={12} maxZoom={22} scrollWheelZoom={true} zoomControl={false} fadeAnimation={true} style={{ height: "100vh", width: "100%" }}>
           <TileLayer
             attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
             url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
