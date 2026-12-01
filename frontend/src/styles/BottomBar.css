@@ -81,18 +81,67 @@
 }
 
 .search-input {
+  --search-input-width: 200px;
+  --search-input-padding-x: 16px;
+  box-sizing: border-box;
   padding: 8px 16px;
   border: 1px solid rgba(0, 0, 0, 0.2);
   border-radius: 50px;
   font-size: 14px;
-  width: 200px;
+  width: var(--search-input-width);
   outline: none;
   transition: all 0.2s ease;
+  animation: searchInputEnter 0.22s ease-out both;
+}
+
+.search-input.is-closing {
+  pointer-events: none;
+  animation: searchInputExit 0.22s ease-in both;
 }
 
 .search-input:focus {
   border-color: rgba(0, 122, 255, 0.5);
   box-shadow: 0 0 4px rgba(0, 122, 255, 0.3);
+}
+
+@keyframes searchInputEnter {
+  from {
+    width: 0;
+    padding-left: 0;
+    padding-right: 0;
+    opacity: 0;
+  }
+  to {
+    width: var(--search-input-width);
+    padding-left: var(--search-input-padding-x);
+    padding-right: var(--search-input-padding-x);
+    opacity: 1;
+  }
+}
+
+@keyframes searchInputExit {
+  from {
+    width: var(--search-input-width);
+    padding-left: var(--search-input-padding-x);
+    padding-right: var(--search-input-padding-x);
+    opacity: 1;
+  }
+  to {
+    width: 0;
+    padding-left: 0;
+    padding-right: 0;
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .search-input {
+    animation-duration: 0.01ms;
+  }
+
+  .search-input.is-closing {
+    animation-name: searchInputExit;
+  }
 }
 
 /* Mobile responsiveness */
@@ -111,7 +160,8 @@
   }
 
   .search-input {
-    width: 150px;
+    --search-input-width: 150px;
+    --search-input-padding-x: 12px;
     padding: 6px 12px;
     font-size: 12px;
   }

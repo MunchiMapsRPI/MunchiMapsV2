@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import '../styles/BottomBar.css';
 import { getBuildingMatches } from '../scripts.jsx';
 
@@ -11,10 +11,20 @@ function BottomBar({
   buildings = [],
 }) {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [isSearchClosing, setIsSearchClosing] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const searchAreaRef = useRef(null);
   const lastRecenterTapRef = useRef(0);
   const buildingMatches = getBuildingMatches(buildings, searchQuery);
+
+  const closeSearch = useCallback(() => {
+    if (!isSearchOpen || isSearchClosing) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setIsSearchOpen(false);
+      return;
+    }
+    setIsSearchClosing(true);
+  }, [isSearchOpen, isSearchClosing]);
 
   useEffect(() => {
     if (isSearchOpen) return undefined;
@@ -41,6 +51,7 @@ function BottomBar({
 
       event.preventDefault();
       onSearchClick?.();
+      setIsSearchClosing(false);
       setIsSearchOpen(true);
     };
 
@@ -53,7 +64,7 @@ function BottomBar({
 
     const handleClickOutside = (event) => {
       if (searchAreaRef.current && !searchAreaRef.current.contains(event.target)) {
-        setIsSearchOpen(false);
+        closeSearch();
       }
     };
 
@@ -63,10 +74,10 @@ function BottomBar({
       document.removeEventListener('mousedown', handleClickOutside);
       document.removeEventListener('touchstart', handleClickOutside);
     };
-  }, [isSearchOpen]);
+  }, [isSearchOpen, closeSearch]);
 
   const handleSelectBuilding = (building) => {
-    setIsSearchOpen(false);
+    closeSearch();
     onBuildingSelect(building);
     setSearchQuery('');
   };
@@ -78,7 +89,7 @@ function BottomBar({
     onSearchClick?.();
 
     if (!searchQuery.trim() || buildingMatches.length === 0) {
-      setIsSearchOpen(false);
+      closeSearch();
       setSearchQuery('');
       return;
     }
@@ -104,7 +115,11 @@ function BottomBar({
         className="bar-button search-button"
         onClick={() => {
           onSearchClick?.();
-          setIsSearchOpen(!isSearchOpen);
+          if (isSearchOpen && !isSearchClosing) closeSearch();
+          else {
+            setIsSearchClosing(false);
+            setIsSearchOpen(true);
+          }
         }}
         title="Search buildings"
       >
@@ -114,17 +129,23 @@ function BottomBar({
       {isSearchOpen && (
         <input
           type="text"
-          className="search-input"
+          className={`search-input${isSearchClosing ? ' is-closing' : ''}`}
           placeholder="Search buildings..."
           enterKeyHint="search"
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           onKeyDown={handleSearchKeyDown}
+          onAnimationEnd={(event) => {
+            if (isSearchClosing && event.animationName === 'searchInputExit') {
+              setIsSearchOpen(false);
+              setIsSearchClosing(false);
+            }
+          }}
           autoFocus
         />
       )}
 
-      {isSearchOpen && buildingMatches.length > 0 && (
+      {isSearchOpen && !isSearchClosing && buildingMatches.length > 0 && (
         <div className="building-results" role="listbox" aria-label="Building search results">
           {buildingMatches.map((building) => (
             <button
