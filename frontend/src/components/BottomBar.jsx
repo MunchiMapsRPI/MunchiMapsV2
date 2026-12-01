@@ -3,7 +3,9 @@ import '../styles/BottomBar.css';
 import { getBuildingMatches } from '../scripts.jsx';
 
 function BottomBar({
+  onSearchClick,
   onRecenter,
+  onRecenterClick,
   onRecenterDoubleClick,
   onBuildingSelect,
   buildings = [],
@@ -38,12 +40,13 @@ function BottomBar({
       }
 
       event.preventDefault();
+      onSearchClick?.();
       setIsSearchOpen(true);
     };
 
     window.addEventListener('keydown', handleGlobalKeyDown);
     return () => window.removeEventListener('keydown', handleGlobalKeyDown);
-  }, [isSearchOpen]);
+  }, [isSearchOpen, onSearchClick]);
 
   useEffect(() => {
     if (!isSearchOpen) return undefined;
@@ -72,6 +75,7 @@ function BottomBar({
     if (event.key !== 'Enter') return;
 
     event.preventDefault();
+    onSearchClick?.();
 
     if (!searchQuery.trim() || buildingMatches.length === 0) {
       setIsSearchOpen(false);
@@ -83,6 +87,7 @@ function BottomBar({
   };
 
   const handleRecenterClick = () => {
+    onRecenterClick?.();
     const now = Date.now();
     if (now - lastRecenterTapRef.current < 350) {
       lastRecenterTapRef.current = 0;
@@ -97,7 +102,10 @@ function BottomBar({
     <div className="bottom-bar" ref={searchAreaRef}>
       <button 
         className="bar-button search-button"
-        onClick={() => setIsSearchOpen(!isSearchOpen)}
+        onClick={() => {
+          onSearchClick?.();
+          setIsSearchOpen(!isSearchOpen);
+        }}
         title="Search buildings"
       >
         <img src="/icons/MenuIcons/search.svg" alt="Search" className="button-icon" />

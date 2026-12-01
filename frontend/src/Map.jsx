@@ -394,7 +394,9 @@ function Map() {
         </MapContainer>
       </div>
       <BottomBar
+        onSearchClick={closeMarkerPopups}
         onRecenter={handleRecenter}
+        onRecenterClick={closeMarkerPopups}
         onRecenterDoubleClick={handleRecenterDoubleClick}
         onBuildingSelect={handleBuildingSelect}
         buildings={buildings}
