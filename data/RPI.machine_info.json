@@ -307,13 +307,13 @@
     "$oid": "69ebbb131206f9199731b248"
   },
   "location": {
-    "building": "Davison Hall",
+    "building": "Houston Field House",
     "directions": "1st floor",
     "geolocation": {
       "type": "Point",
       "coordinates": [
-        42.72743358814458,
-        -73.67410163835017
+        42.7321730052596,
+        -73.66991839492248
       ]
     }
   },
@@ -1279,7 +1279,7 @@
   },
   "location": {
     "building": "Warren Hall",
-    "directions": "Enter Lowe through the 3000 level floor. Use the entrance near the RPI Go-Over Bridge. Once inside go to the end of the lobby towards the door that leads to the stairs. Go up to the 4000 level floor. From there go forward on the hallway, not to the right (you will see a window at the end of the hallway). Turn right at the end of that hallway and the vending machines will be there in a small room next to the men’s bathroom.",
+    "directions": "Enter from the south side of Warren Hall, take a right and keep going until you see an open in the right, it's to the right.",
     "geolocation": {
       "type": "Point",
       "coordinates": [
@@ -1879,7 +1879,7 @@
   },
   "location": {
     "building": "Mueller Center",
-    "directions": "From the North entrance, go straight ahead until you reach the double doors to the Armory. The vending machine is to your right next to the bathrooms.",
+    "directions": "For the drink machine, from the North entrance, make a left at the reception. The machine is located down the hallway and in front of the entrance to the gym. For the snack machine, from the North entrance, go straight ahead until you reach the double doors to the Armory. The vending machine is to your right next to the bathrooms.",
     "geolocation": {
       "type": "Point",
       "coordinates": [
@@ -2308,4 +2308,66 @@
     }
   ],
   "map": "https://raw.githubusercontent.com/MunchiMapsRPI/MunchiMapsV2/refs/heads/main/data/images/CBIS/CBISMap.png"
+},
+{
+  "_id": {
+    "$oid": "6b0b5c44d829f66297dfd4f7"
+  },
+  "location": {
+    "building": "Nason Hall",
+    "directions": "1st floor",
+    "geolocation": {
+      "type": "Point",
+      "coordinates": [
+        42.72764495469907,
+        -73.67342901339273
+      ]
+    }
+  },
+  "payment": {
+    "accepts": [
+      "Cash",
+      "Card",
+      "Flex",
+      "Coins"
+    ],
+    "info": ""
+  },
+  "contents": "drink",
+  "access": "RPI ID",
+  "working": true,
+  "images": [
+    "https://github.com/MunchiMapsRPI/MunchiMaps/blob/311a96584fc34f4628ab5b30d511695b2b342582/Website/MunchiMaps%20Assets/Amos%20Eaton%20Hall/AmosEatonHallDrink1.jpg"
+  ]
+},
+{
+  "_id": {
+    "$oid": "6b0b5c70d829f66297dfd4f8"
+  },
+  "location": {
+    "building": "Davison Hall",
+    "directions": "1st floor",
+    "geolocation": {
+      "type": "Point",
+      "coordinates": [
+        42.72746417686193,
+        -73.67406671376823
+      ]
+    }
+  },
+  "payment": {
+    "accepts": [
+      "Cash",
+      "Card",
+      "Flex",
+      "Coins"
+    ],
+    "info": ""
+  },
+  "contents": "drink",
+  "access": "RPI ID",
+  "working": true,
+  "images": [
+    "https://github.com/MunchiMapsRPI/MunchiMaps/blob/311a96584fc34f4628ab5b30d511695b2b342582/Website/MunchiMaps%20Assets/Amos%20Eaton%20Hall/AmosEatonHallDrink1.jpg"
+  ]
 }]
