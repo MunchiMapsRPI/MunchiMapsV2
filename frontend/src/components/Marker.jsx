@@ -421,8 +421,15 @@ export function VendingMachineMarker({
     centeredPopupRef.current.onOpen = true;
     if (popupImageLoaded) centeredPopupRef.current.afterImage = true;
 
-    const popupBounds = popupOverlayRef.current.getBoundingClientRect();
     const mapBounds = map.getContainer().getBoundingClientRect();
+    const naturalPopupHeight = popupOverlayRef.current.offsetHeight;
+    const availableHeight = Math.max(0, mapBounds.height - 32);
+    const popupScale = naturalPopupHeight > availableHeight
+      ? availableHeight / naturalPopupHeight
+      : 1;
+    popupOverlayRef.current.style.setProperty("--popup-scale", popupScale.toString());
+
+    const popupBounds = popupOverlayRef.current.getBoundingClientRect();
     const offsetX = mapBounds.left + mapBounds.width / 2 - (popupBounds.left + popupBounds.width / 2);
     const offsetY = mapBounds.top + mapBounds.height / 2 - (popupBounds.top + popupBounds.height / 2);
     const panX = Math.round(-offsetX);
