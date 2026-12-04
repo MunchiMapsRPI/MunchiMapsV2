@@ -159,6 +159,7 @@ function Map() {
   };
 
   const handleFindNearby = () => {
+    handleRecenter();
     setShowNearby(true);
   };
 

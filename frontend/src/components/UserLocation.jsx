@@ -129,9 +129,22 @@ export function UserLocationMarker({
   useEffect(() => {
     if (!showNearby || !userMarkerRef.current) return;
 
-    userMarkerRef.current.openPopup();
-    onNearbyOpened();
-  }, [showNearby, onNearbyOpened]);
+    const map = mapRef.current;
+    if (!map) return;
+
+    const openPopup = () => {
+      userMarkerRef.current?.openPopup();
+      onNearbyOpened();
+    };
+
+    if (map.getZoom() === 18 && map.getCenter().equals(userLocation)) {
+      openPopup();
+      return;
+    }
+
+    map.once('moveend', openPopup);
+    return () => map.off('moveend', openPopup);
+  }, [showNearby, onNearbyOpened, mapRef, userLocation]);
 
   if (!userLocation) return null;
 
