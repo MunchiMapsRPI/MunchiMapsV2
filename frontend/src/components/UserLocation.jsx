@@ -76,7 +76,7 @@ export function UserLocationMarker({ userLocation, machines, mapRef, markerRefs,
 
   return (
     <Marker ref={userMarkerRef} position={userLocation} icon={blueDotIcon}>
-      <Popup className="user-location-popup">
+      <Popup className="user-location-popup" autoPan={false}>
         <div>
           <p><strong>Nearest Open Vending Machines</strong></p>
             {nearest.length === 0 ? (
