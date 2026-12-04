@@ -279,7 +279,7 @@ export function VendingMachineMarker({
   const popupRef = useRef(null);
   const markerLayerRef = useRef(null);
   const popupOverlayRef = useRef(null);
-  const centeredPopupRef = useRef({ onOpen: false, afterImage: false });
+  const centeredPopupRef = useRef({ onOpen: false, imageRevision: 0 });
   const popupPanInProgressRef = useRef(false);
   const popupCloseTimerRef = useRef(null);
   const map = useMap();
@@ -288,6 +288,7 @@ export function VendingMachineMarker({
   const [popupPosition, setPopupPosition] = useState(null);
   const [popupImageLoaded, setPopupImageLoaded] = useState(false);
   const [popupImageDimensions, setPopupImageDimensions] = useState(null);
+  const [popupImageRevision, setPopupImageRevision] = useState(0);
   const latitude = position?.[0];
   const longitude = position?.[1];
   const firstMachineImage = machines?.[0]?.image;
@@ -367,7 +368,7 @@ export function VendingMachineMarker({
       popupCloseTimerRef.current = null;
       setPopupClosing(false);
       setPopupPositionFromMap(map, latitude, longitude, setPopupPosition);
-      centeredPopupRef.current = { onOpen: false, afterImage: false };
+      centeredPopupRef.current = { onOpen: false, imageRevision: 0 };
       popupPanInProgressRef.current = false;
       setPopupImageDimensions(null);
       setPopupImageLoaded(!firstMachineImage);
@@ -414,16 +415,20 @@ export function VendingMachineMarker({
     if (!popupOpen || popupClosing || !popupPosition || !popupOverlayRef.current) return;
 
     const shouldCenterOnOpen = !centeredPopupRef.current.onOpen;
-    const shouldCenterAfterImage = popupImageLoaded && !centeredPopupRef.current.afterImage;
-    if (!shouldCenterOnOpen && !shouldCenterAfterImage) return;
+    const hasNewImage = popupImageRevision > centeredPopupRef.current.imageRevision;
+    if (!shouldCenterOnOpen && !hasNewImage) return;
     if (!shouldCenterOnOpen && popupPanInProgressRef.current) return;
 
     centeredPopupRef.current.onOpen = true;
-    if (popupImageLoaded) centeredPopupRef.current.afterImage = true;
+    centeredPopupRef.current.imageRevision = popupImageRevision;
 
     const mapBounds = map.getContainer().getBoundingClientRect();
+    const logoBounds = document.querySelector(".logo-title")?.getBoundingClientRect();
+    const bottomBarBounds = document.querySelector(".bottom-bar")?.getBoundingClientRect();
+    const usableTop = logoBounds?.bottom ?? 0;
+    const usableBottom = bottomBarBounds?.top ?? window.innerHeight;
     const naturalPopupHeight = popupOverlayRef.current.offsetHeight;
-    const availableHeight = Math.max(0, mapBounds.height - 32);
+    const availableHeight = Math.max(0, usableBottom - usableTop - 32);
     const popupScale = naturalPopupHeight > availableHeight
       ? availableHeight / naturalPopupHeight
       : 1;
@@ -431,7 +436,8 @@ export function VendingMachineMarker({
 
     const popupBounds = popupOverlayRef.current.getBoundingClientRect();
     const offsetX = mapBounds.left + mapBounds.width / 2 - (popupBounds.left + popupBounds.width / 2);
-    const offsetY = mapBounds.top + mapBounds.height / 2 - (popupBounds.top + popupBounds.height / 2);
+    const usableCenterY = usableTop + (usableBottom - usableTop) / 2;
+    const offsetY = usableCenterY - (popupBounds.top + popupBounds.height / 2);
     const panX = Math.round(-offsetX);
     const panY = Math.round(-offsetY);
 
@@ -445,7 +451,7 @@ export function VendingMachineMarker({
     } else {
       popupPanInProgressRef.current = false;
     }
-  }, [map, popupOpen, popupClosing, popupImageLoaded, popupPosition]);
+  }, [map, popupOpen, popupClosing, popupImageLoaded, popupImageRevision, popupPosition]);
 
   if (!position) return null;
 
@@ -517,6 +523,7 @@ export function VendingMachineMarker({
                     onImageLoad={() => {
                       popupRef.current?.update();
                       setPopupImageLoaded(true);
+                      setPopupImageRevision((revision) => revision + 1);
                     }}
                     mapUrl={mapUrl}
                     directions={directions}
