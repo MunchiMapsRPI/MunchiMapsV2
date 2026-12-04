@@ -142,8 +142,10 @@ function Map() {
   const [vendingMachines, setVendingMachines] = useState([]);
   const [userLocation, setUserLocation] = useState(null);
   const mapRef = useRef(null);
+  const logoRef = useRef(null);
   const markerRefs = useRef({}); // Store references to markers
   const userMarkerRef = useRef(null);
+  const logoClickRef = useRef({ count: 0, lastClickAt: 0 });
   const [rainbow, setRainbow] = useState(getSavedRainbowMode);
   const [cookieRainVisible, setCookieRainVisible] = useState(getSavedRainbowMode);
 
@@ -231,8 +233,37 @@ function Map() {
 
   // Track keyboard input + Konami code easter egg
   const keyBufferRef = useRef([]);
+  const activateKonami = useCallback(() => {
+    setRainbow((prev) => !prev);
+    setCookieRainVisible(true);
+  }, []);
 
   useEffect(() => {
+    const handleLogoClick = (event) => {
+      const bounds = logoRef.current?.getBoundingClientRect();
+      if (
+        !bounds ||
+        event.clientX < bounds.left ||
+        event.clientX > bounds.right ||
+        event.clientY < bounds.top ||
+        event.clientY > bounds.bottom
+      ) {
+        logoClickRef.current = { count: 0, lastClickAt: 0 };
+        return;
+      }
+
+      const now = Date.now();
+      const clickCount = now - logoClickRef.current.lastClickAt <= 500
+        ? logoClickRef.current.count + 1
+        : 1;
+      logoClickRef.current = { count: clickCount, lastClickAt: now };
+
+      if (clickCount === 3) {
+        logoClickRef.current = { count: 0, lastClickAt: 0 };
+        activateKonami();
+      }
+    };
+
     const handleKeyDown = (event) => {
       if (event.repeat) return;
 
@@ -244,8 +275,7 @@ function Map() {
           keyBufferRef.current.every((key, i) => key === KONAMI_CODE[i]);
 
         if (matched) {
-          setRainbow((prev) => !prev);
-          setCookieRainVisible(true);
+          activateKonami();
         }
 
         keyBufferRef.current = [];
@@ -257,8 +287,12 @@ function Map() {
     };
 
     window.addEventListener('keydown', handleKeyDown, true);
-    return () => window.removeEventListener('keydown', handleKeyDown, true);
-  }, []);
+    document.addEventListener('click', handleLogoClick, true);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown, true);
+      document.removeEventListener('click', handleLogoClick, true);
+    };
+  }, [activateKonami]);
 
   const handleBuildingSelect = (building) => {
     const machine = vendingMachines.find(
@@ -357,7 +391,7 @@ function Map() {
 
   return (
     <>
-      <div className={'logo-title'}>
+      <div className={'logo-title'} ref={logoRef}>
         <img src="/icons/MunchiMaps%20Logos/MunchiMapsCroppedLogo.png" alt="MunchiMaps" />
       </div>
       <div id="map-container">

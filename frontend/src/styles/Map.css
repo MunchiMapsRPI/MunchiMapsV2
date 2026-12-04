@@ -871,7 +871,7 @@ html, body {
 /* Keep the logo from blocking clicks and layer it lower than modals */
 .logo-title {
   z-index: 100 !important;   /* below 5000 */
-  pointer-events: none;      /* don't steal clicks from modals */
+  pointer-events: none;
 }
 
 /* Cookie stars within existing reviews */
